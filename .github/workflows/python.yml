@@ -38,7 +38,7 @@ jobs:
           echo "include=$MATRIX" >> $GITHUB_OUTPUT          
     env:
       CIBW_BUILD: cp39-*
-      CIBW_ARCHS_LINUX: x86_64
+      CIBW_ARCHS_LINUX: x86_64 riscv64
       CIBW_ARCHS_MACOS: arm64 x86_64
       CIBW_ARCHS_WINDOWS: AMD64
       CIBW_SKIP: pp* *musllinux* cp*t*
@@ -73,7 +73,13 @@ jobs:
         with:
           fetch-depth: 0
           submodules: 'recursive'
-  
+
+      - name: Set up QEMU
+        if: contains(matrix.only, 'riscv64')
+        uses: docker/setup-qemu-action@v4
+        with:
+          platforms: riscv64
+
       - uses: pypa/cibuildwheel@v4.3.5
         with:
           only: ${{ matrix.only }}
